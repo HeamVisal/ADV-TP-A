@@ -1,0 +1,43 @@
+{
+  "dataset": "/run/media/super/DualSuper/Class/ADVProgrm/Project/Dataset/listenbrainz-year-cleaned/listenbrainz_2026_prepared.parquet",
+  "year": 2026,
+  "top_k": 5,
+  "cutoff_timestamp": 1795963999,
+  "train_fraction_requested": 0.8,
+  "training_plays_before_filtering": 2248747,
+  "retained_users": 3830,
+  "retained_songs": 17913,
+  "retained_user_song_pairs": 122376,
+  "min_song_listeners": 3,
+  "min_user_songs": 5,
+  "max_songs": 20000,
+  "factors": 32,
+  "iterations": 15,
+  "regularization": 0.1,
+  "alpha": 10.0,
+  "confidence_rule": "1 + log1p(training_play_count)",
+  "random_seed": 42,
+  "training_seconds": 0.5603320139998686,
+  "evaluated_users": 200,
+  "results": [
+    {
+      "model": "ALS",
+      "Precision@5": 0.03,
+      "Recall@5": 0.017299879358109047,
+      "NDCG@5": 0.03802308615686725
+    },
+    {
+      "model": "Popularity",
+      "Precision@5": 0.017,
+      "Recall@5": 0.01073045873278889,
+      "NDCG@5": 0.022216255980296803
+    }
+  ],
+  "versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.4.3",
+    "pandas": "3.0.2",
+    "scipy": "1.17.1",
+    "pyarrow": "26.0.1"
+  }
+}
