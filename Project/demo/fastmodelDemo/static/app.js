@@ -238,6 +238,11 @@ async function start() {
   try {
     const data = await api("/api/status");
     ready = data.ready;
+    if (ready && data.years?.length) {
+      const years = data.years;
+      const label = years.length === 1 ? String(years[0]) : `${years[0]}–${years[years.length - 1]}`;
+      document.querySelector(".year-label").textContent = `${label} collection`;
+    }
     document.querySelector("#catalogue-label").textContent = ready ? `${data.songs.toLocaleString()} songs in this demo collection` : "The collection is unavailable";
     if (!ready) throw new Error("Model unavailable. Finish the training notebook, then restart the demo.");
   } catch (error) {

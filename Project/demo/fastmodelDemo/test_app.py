@@ -1,5 +1,6 @@
 """API checks against the real saved model; no training or file writes."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,13 +31,30 @@ class DemoTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
         self.assertIn("Your next five", self.client.get("/").text)
 
+    def test_status_reports_loaded_model_years(self):
+        status = self.client.get("/api/status").json()
+        self.assertEqual(status["years"], demo.app.state.recommender.years)
+        self.assertEqual(status["year"], status["years"][-1])
+
+    def test_loaded_bundle_matches_saved_training_summary(self):
+        summary = json.loads((demo.MODEL_DIR / "run_summary.json").read_text())
+        status = self.client.get("/api/status").json()
+        self.assertEqual(status["years"], summary.get("years") or [summary["year"]])
+        self.assertEqual(status["songs"], summary["retained_songs"])
+        self.assertEqual(
+            demo.app.state.recommender.history.shape[0], summary["retained_users"]
+        )
+
     def test_search_matches_actual_catalogue(self):
         query = self.example[0]["title"][:8]
         songs = self.client.get("/api/search", params={"q": query}).json()["songs"]
         self.assertGreater(len(songs), 0)
         self.assertLessEqual(len(songs), 12)
         for song in songs:
-            self.assertIn(query.casefold(), (song["title"] + " " + song["artist"]).casefold())
+            # Search accepts words across the title and artist, not only a phrase.
+            searchable = (song["title"] + " " + song["artist"]).casefold()
+            for word in query.casefold().split():
+                self.assertIn(word, searchable)
 
     def test_search_empty_and_literal_queries(self):
         self.assertEqual(self.client.get("/api/search?q=a").json()["songs"], [])

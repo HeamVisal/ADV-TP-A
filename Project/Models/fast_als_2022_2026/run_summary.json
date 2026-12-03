@@ -1,0 +1,79 @@
+{
+  "datasets": [
+    {
+      "year": 2022,
+      "path": "/run/media/super/DualSuper/Class/ADVProgrm/Project/Dataset/listenbrainz-year-cleaned/listenbrainz_2022_prepared.parquet"
+    },
+    {
+      "year": 2023,
+      "path": "/run/media/super/DualSuper/Class/ADVProgrm/Project/Dataset/listenbrainz-year-cleaned/listenbrainz_2023_prepared.parquet"
+    },
+    {
+      "year": 2024,
+      "path": "/run/media/super/DualSuper/Class/ADVProgrm/Project/Dataset/listenbrainz-year-cleaned/listenbrainz_2024_prepared.parquet"
+    },
+    {
+      "year": 2025,
+      "path": "/run/media/super/DualSuper/Class/ADVProgrm/Project/Dataset/listenbrainz-year-cleaned/listenbrainz_2025_prepared.parquet"
+    },
+    {
+      "year": 2026,
+      "path": "/run/media/super/DualSuper/Class/ADVProgrm/Project/Dataset/listenbrainz-year-cleaned/listenbrainz_2026_prepared.parquet"
+    }
+  ],
+  "years": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "top_k": 5,
+  "input_rows_by_year": {
+    "2022": 1060932,
+    "2023": 1260390,
+    "2024": 1461927,
+    "2025": 1500880,
+    "2026": 2810946
+  },
+  "input_records": 8095075,
+  "usable_records": 8095075,
+  "cutoff_timestamp": 1792103556,
+  "train_fraction_requested": 0.8,
+  "training_plays_before_filtering": 6476059,
+  "retained_users": 150,
+  "retained_songs": 20000,
+  "retained_user_song_pairs": 130346,
+  "min_song_listeners": 3,
+  "min_user_songs": 5,
+  "max_songs": 20000,
+  "factors": 32,
+  "iterations": 15,
+  "regularization": 0.1,
+  "alpha": 10.0,
+  "confidence_rule": "1 + log1p(training_play_count)",
+  "random_seed": 42,
+  "training_seconds": 0.44846321199997874,
+  "evaluated_users": 145,
+  "results": [
+    {
+      "model": "ALS",
+      "Precision@5": 0.009655172413793104,
+      "Recall@5": 0.00015995299722788538,
+      "NDCG@5": 0.010841568762282377
+    },
+    {
+      "model": "Popularity",
+      "Precision@5": 0.005517241379310345,
+      "Recall@5": 3.90742610204913e-05,
+      "NDCG@5": 0.005624528448502257
+    }
+  ],
+  "versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.4.3",
+    "pandas": "3.0.2",
+    "scipy": "1.17.1",
+    "pyarrow": "26.0.1"
+  }
+}

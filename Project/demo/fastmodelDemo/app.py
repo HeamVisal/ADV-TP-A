@@ -1,5 +1,6 @@
 """Local MusicMatch demo using the saved fast ALS model."""
 
+import json
 import logging
 import os
 import threading
@@ -17,9 +18,14 @@ from scipy.sparse import csr_matrix, load_npz
 from threadpoolctl import threadpool_limits
 
 HERE = Path(__file__).resolve().parent
+combined_dir = HERE.parent.parent / "Models/fast_als_2022_2026"
+default_model_dir = (
+    combined_dir if (combined_dir / "run_summary.json").is_file()
+    else HERE.parent.parent / "Models/fast_als_2026"
+)
 MODEL_DIR = Path(os.environ.get(
     "MUSICMATCH_MODEL_DIR",
-    str(HERE.parent.parent / "Models/fast_als_2026"),
+    str(default_model_dir),
 ))
 TOP_K = 5
 
@@ -32,6 +38,9 @@ class Recommender:
         self.history = load_npz(directory / "train_user_items.npz").tocsr()
         self.songs = pd.read_parquet(directory / "songs.parquet")
         self.popularity = np.load(directory / "popularity_order.npy", allow_pickle=False)
+        summary_path = directory / "run_summary.json"
+        summary = json.loads(summary_path.read_text()) if summary_path.is_file() else {}
+        self.years = summary.get("years") or [summary.get("year", 2026)]
         count = len(self.songs)
 
         # All saved files must describe the same ordered song catalogue.
@@ -138,7 +147,11 @@ def get_model(request: Request) -> Recommender:
 @app.get("/api/status")
 def status(request: Request):
     model = request.app.state.recommender
-    return {"ready": model is not None, "songs": len(model.songs) if model else 0, "year": 2026}
+    years = model.years if model else []
+    return {
+        "ready": model is not None, "songs": len(model.songs) if model else 0,
+        "years": years, "year": years[-1] if years else None,
+    }
 
 
 @app.get("/api/search")

@@ -29,13 +29,18 @@ the recommendation API.
 
 ## Required model files
 
-The training notebook must have saved these files under
-`Models/fast_als_2026/`:
+The updated training notebook saves these files under
+`Models/fast_als_2022_2026/`:
 
 - `als_model.npz`
 - `train_user_items.npz`
 - `songs.parquet`
 - `popularity_order.npy`
+- `run_summary.json`
+
+The demo prefers the combined 2022–2026 bundle when its summary file exists.
+Until then, it uses the earlier `Models/fast_als_2026/` bundle if available.
+Restart the demo server after retraining. The page shows the loaded model's years.
 
 The website only loads this saved bundle. There is no need to rerun preprocessing
 or training each time you start it. It does not load the large raw dataset.
@@ -46,7 +51,7 @@ popularity order, and model dimensions agree.
 
 ## What to expect
 
-- Search covers the filtered training catalogue, currently 17,913 items.
+- Search covers the filtered training catalogue; its size is shown on the page.
 - Missing artists or songs cannot be added by typing a name manually.
 - Personalised recommendations reflect patterns from the quick model.
 - Popular picks exclude your selected songs but do not otherwise depend on taste.
@@ -76,7 +81,7 @@ From the project directory (`ADVProgrm/Project/`):
 ```bash
 docker build -t musicmatch-fast demo/fastmodelDemo
 docker run --rm -p 127.0.0.1:8000:8000 \
-  -v "$PWD/Models/fast_als_2026:/models:ro" \
+  -v "$PWD/Models/fast_als_2022_2026:/models:ro" \
   -e MUSICMATCH_MODEL_DIR=/models \
   musicmatch-fast
 ```
