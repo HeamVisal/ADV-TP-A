@@ -1,0 +1,3 @@
+https://huggingface.co/datasets/rinabuoy/khmer-speech-dataset
+
+https://huggingface.co/datasets/djsamseng/openslr-khmer-tts-asr
