@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khmer Text to Speech · Spark TTS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;color:#fff;font:15px system-ui,sans-serif;background:#090923}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 80% 51%,#7927b3,transparent 49%),radial-gradient(ellipse at 10% 58%,#283db8,transparent 50%),linear-gradient(155deg,#090c24,#211347 59%,#0a0920)}
+header,.row,button,a,.brand,.local,.circle,label{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{padding:26px 5%}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:650}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#bdaaff,#663aec 70%);box-shadow:inset 0 1px 2px white,0 4px 24px #794cff66}
+.logo svg{width:26px;height:26px}
+.local{font-size:13px;color:#e3def9}
+.local:before{content:"";width:7px;height:7px;border-radius:50%;background:#6af0bf;box-shadow:0 0 12px #54ffd0}
+main{width:min(740px,92%);margin:clamp(16px,7vh,90px) auto 0;padding-bottom:35px}
+h1{text-align:center;font-size:clamp(31px,6vw,66px);font-weight:550;letter-spacing:-.058em;margin:0 0 36px;line-height:1.15}
+em{font-family:Georgia,serif;font-weight:400;color:#e4cbff;letter-spacing:-.05em}
+.glass{background:linear-gradient(116deg,#ffffff1c,#ffffff06 55%,#dcbaff14),#15113892;backdrop-filter:blur(26px) saturate(135%);border:1px solid #ece6ff42;box-shadow:inset 0 1px 1px #ffffff45,inset 0 -1px 1px #ffffff12,0 18px 55px #07052044;border-radius:30px}
+.editor{padding:24px 30px 20px}
+label{font-weight:550}
+button,a{cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-decoration:none;justify-content:center;padding:0;transition:background .2s,transform .2s}
+button:enabled:hover,a[href]:hover{transform:translateY(-2px);color:white}
+button:disabled,a:not([href]){opacity:.53;cursor:default}
+.circle{width:40px;height:40px;border-radius:50%;border:1px solid #ffffff25;background:#ffffff0d}
+.circle:enabled:hover,a[href]:hover,#example:enabled:hover{background:#ffffff26}
+textarea{width:100%;height:142px;resize:vertical;display:block;color:white;background:transparent;border:0;margin:12px 0;padding:6px 0;font:24px/1.9 "Kantumruy Pro","Noto Sans Khmer","Khmer OS",sans-serif}
+textarea::placeholder{color:#d8cfefa3}
+:focus-visible{outline:2px solid #cdbfff;outline-offset:4px}
+textarea:focus{outline:none}
+form:focus-within{border-color:#d9cdffa8}
+#example{border-radius:18px;padding:8px 13px;background:#ffffff11;font-size:13px;gap:7px}
+#example svg{width:16px;height:16px}
+#count,.time,#status{font-size:13px;color:#d7d2eb;font-variant-numeric:tabular-nums}
+.actions{padding:20px 30px;border-top:1px solid #ffffff21;background:#09082120;border-radius:0 0 30px 30px}
+.lang{display:flex;align-items:center;gap:10px;font-weight:500}
+.flag{width:27px;height:18px;border-radius:4px}
+#generate{padding:0 28px;height:52px;border-radius:28px;background:linear-gradient(125deg,#d6ccff,#b49aff 55%,#ecbfff);color:#211340;font-weight:650;box-shadow:inset 0 1px 2px #fff,0 6px 24px #995dff50}
+#generate:enabled:hover{color:#211340;filter:brightness(1.1)}
+#player{padding:20px 26px;gap:20px;margin-top:20px;border-radius:26px}
+#play{background:#eeeaff;color:#221449;width:48px;height:48px;flex:none}
+#play:enabled:hover{color:#613adb}
+#seek{flex:1;min-width:0;position:relative;height:44px}
+#wave,input{width:100%;height:100%;position:absolute;inset:0;margin:0}
+input{opacity:0;cursor:pointer}
+input:disabled{cursor:default}
+#seek:focus-within{outline:1px solid lavender}
+.time{white-space:nowrap}
+#status{text-align:center;margin:16px 0;min-height:20px}
+@media(max-width:570px){
+header{padding:20px 5%}.editor,.actions{padding:16px 18px}
+h1{margin-bottom:25px}textarea{font-size:21px}
+#generate{padding:0 16px;font-size:14px;height:46px;gap:6px}
+.lang{font-size:14px;gap:6px}
+#player{gap:10px;padding:15px}.time{font-size:11px}
+#play,.circle{width:36px;height:36px}
+.actions{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 2v20m4.5-15v10M21 9v6"/></symbol>
+</defs></svg>
+<header>
+  <div class="brand"><span class="logo"><svg><use href="#sound"/></svg></span>Spark TTS</div>
+  <span class="local">Local model</span>
+</header>
+<main>
+<h1>Khmer Text to <em>Speech</em></h1>
+<form class="glass">
+  <div class="editor">
+    <div class="row">
+      <label for="text"><svg viewBox="0 0 24 24"><path d="M3 7V4h14v3M10 4v16m-4 0h8m1-8h7m-3.5 0v8"/></svg>Khmer text</label>
+      <button class="circle" id="clear" type="button" aria-label="Clear text" title="Clear text"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+    </div>
+    <textarea id="text" lang="km" placeholder="សូមបញ្ចូលអត្ថបទនៅទីនេះ…" required>សួស្តី តើអ្នកសុខសប្បាយទេ</textarea>
+    <div class="row">
+      <button type="button" id="example"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>Try example</button>
+      <span id="count"></span>
+    </div>
+  </div>
+  <div class="row actions">
+    <span class="lang"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#1744bf" stroke="none" d="M0 0h30v20H0z"/><path stroke="#e52448" stroke-width="10" d="M0 10h30"/><path stroke="white" stroke-width="1" d="M9 13h12m-11-1h10m-9-1V9l1-1 1 3h1l1-5 1 5h1l1-3 1 1v2"/></svg>Khmer</span>
+    <button id="generate"><svg><use href="#sound"/></svg><span>Generate speech</span></button>
+  </div>
+</form>
+<section class="glass row" id="player" aria-label="Generated audio">
+  <audio id="audio"></audio>
+  <button id="play" class="circle" aria-label="Play" disabled><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg></button>
+  <div id="seek"><canvas id="wave" aria-hidden="true"></canvas><input id="progress" aria-label="Audio position" type="range" min="0" max="100" value="0" step="any" disabled></div>
+  <span class="time">0:00 / 0:00</span>
+  <a class="circle" id="download" download="khmer-speech.wav" aria-label="Download WAV" title="Download WAV"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+</section>
+<p id="status" role="status"></p>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const text = $('#text'), audio = $('#audio'), play = $('#play');
+const progress = $('#progress'), message = $('#status'), download = $('#download');
+
+// Draw soft, layered ribbons without downloading any images.
+function background() {
+  const canvas = $('#sky'), ctx = canvas.getContext('2d');
+  canvas.width = innerWidth * 2;
+  canvas.height = innerHeight * 2;
+  ctx.scale(canvas.width / 1400, canvas.height / 900);
+  ctx.globalCompositeOperation = 'screen';
+  const colors = ctx.createLinearGradient(0,0,1400,0);
+  ['#46cfff','#6252ff','#9e43ff','#ff79c8'].forEach((color,i)=>colors.addColorStop(i/3,color));
+  ctx.strokeStyle = colors;
+  for(let i=0;i<230;i++){
+    const t=i/229;
+    ctx.beginPath();
+    ctx.moveTo(-50,310+400*t);
+    ctx.bezierCurveTo(300,850-590*t,410,850+170*t,860,580+180*t);
+    ctx.bezierCurveTo(1120,424+110*t,1170,160+620*t,1450,300+170*t);
+    ctx.globalAlpha = 0.035 + 0.18*Math.pow(Math.cos(t*9),12);
+    ctx.lineWidth = i%5===0 ? 1.25 : .55;
+    ctx.stroke();
+  }
+}
+const examples = ['សូមស្វាគមន៍មកកាន់ប្រទេសកម្ពុជា។','ថ្ងៃនេះអាកាសធាតុល្អណាស់។','ខ្ញុំចូលចិត្តស្តាប់តន្ត្រី។',text.value];
+let next = 0;
+function count(){
+  $('#count').textContent = Array.from(text.value).length + ' characters';
+}
+text.oninput = count;
+$('#clear').onclick = () => { text.value=''; count(); text.focus(); };
+$('#example').onclick = () => { text.value=examples[next++ % examples.length]; count(); };
+count();
+
+// Show playback progress on a decorative sound wave.
+function clock(seconds){
+  return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+}
+function updatePlayer(){
+  const duration = audio.duration || 0;
+  $('.time').textContent = clock(audio.currentTime)+' / '+clock(duration);
+  progress.value = duration ? 100*audio.currentTime/duration : 0;
+  const canvas = $('#wave'), ctx = canvas.getContext('2d');
+  canvas.width = canvas.clientWidth*2;
+  canvas.height = 88;
+  for(let x=3;x<canvas.width;x+=10){
+    const height = 7+57*Math.abs(Math.sin(x*.037)*Math.cos(x*.17));
+    ctx.fillStyle = x < canvas.width*progress.value/100 ? '#efcaff' : '#c6baff99';
+    ctx.fillRect(x,44-height/2,5,height);
+  }
+}
+window.onresize = () => { background(); updatePlayer(); };
+window.onresize();
+audio.ontimeupdate = updatePlayer;
+audio.onloadedmetadata = () => { play.disabled=progress.disabled=false; updatePlayer(); };
+progress.oninput = () => { audio.currentTime=audio.duration*progress.value/100; };
+play.onclick = () => audio.paused ? audio.play().catch(()=>message.textContent='Unable to play audio.') : audio.pause();
+audio.onplay = audio.onpause = () => {
+  play.setAttribute('aria-label',audio.paused?'Play':'Pause');
+  $('#play path').setAttribute('d',audio.paused?'M7 4l13 8-13 8z':'M6 5h4v14H6zM14 5h4v14h-4z');
+};
+audio.onerror = () => {
+  play.disabled=progress.disabled=true;
+  message.textContent='Unable to read the audio. Try generating again.';
+};
+
+// Send the text to FastAPI and reuse the WAV for playback and download.
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  const query = new URLSearchParams({text:text.value.trim()});
+  if(!text.value.trim()){ message.textContent='Please enter some Khmer text.'; return; }
+  audio.pause();
+  const controls = $('form').querySelectorAll('button,textarea');
+  controls.forEach(control=>control.disabled=true);
+  $('#generate span').textContent='Generating…';
+  const start = Date.now();
+  message.textContent='Generating speech…';
+  const timer = setInterval(()=>message.textContent='Generating speech… '+clock((Date.now()-start)/1000),1000);
+  try {
+    const response = await fetch('/generate?'+query,{method:'POST'});
+    if(!response.ok) throw new Error('Generation failed (HTTP '+response.status+').');
+    const wav = await response.blob();
+    if(!wav.size) throw new Error('The server returned an empty audio file.');
+    if(audio.src) URL.revokeObjectURL(audio.src);
+    play.disabled=progress.disabled=true;
+    download.href=audio.src=URL.createObjectURL(wav);
+    message.textContent='Audio ready in '+((Date.now()-start)/1000).toFixed(1)+' seconds.';
+  } catch(error){
+    message.textContent=error.message;
+  } finally {
+    clearInterval(timer);
+    controls.forEach(control=>control.disabled=false);
+    $('#generate span').textContent='Generate speech';
+  }
+};
+</script>
+</body>
+</html>

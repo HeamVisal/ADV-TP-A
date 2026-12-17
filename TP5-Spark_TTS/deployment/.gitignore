@@ -1,0 +1,11 @@
+# Keep the downloaded model on this computer, outside Git history.
+models/
+
+# Files created while running the application.
+outputs/
+__pycache__/
+*.pyc
+.venv/
+
+# Downloaded Spark-TTS code and decoder files.
+cache/
