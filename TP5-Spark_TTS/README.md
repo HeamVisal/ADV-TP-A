@@ -34,6 +34,13 @@ a **3.24-second audio clip** for `សួស្តី តើអ្នកសុខ
 That is the audio's length, not the time taken to generate it. I tested sample
 speech, but have not completed a formal pronunciation or intelligibility evaluation.
 
+## Web interface test
+
+I ran my trained model locally with Docker and FastAPI. I used the web page
+to enter Khmer text, generate speech, and play the audio.
+
+![Khmer text-to-speech interface with the generated audio player](interfaceTestingPics.png)
+
 ## Files and how to use them
 
 The saved model files are in my [Google Drive folder](https://drive.google.com/drive/folders/1UyaMQqulTkLhCLcG-G8MjwefCj2Rfs8X?usp=sharing).
@@ -55,5 +62,3 @@ For another sentence, change the text in **Cell 17** and rerun **Cell 19**.
 
 These cell numbers count all cells from the top, including Markdown cells;
 they are not the execution numbers shown beside code cells.
-
-A web interface is a possible next step; it has not been built yet.
